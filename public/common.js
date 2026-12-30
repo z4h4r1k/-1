@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-const pin = params.get("pin") || sessionStorage.getItem("sv_pin") || "";
+let pin = params.get("pin") || sessionStorage.getItem("sv_pin") || "";
 let ws, currentState = null, joined = false;
 function connect(role, playerId, name) {
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
