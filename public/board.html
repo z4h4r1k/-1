@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>СВОЯЧОК — табло OBS</title><link rel="stylesheet" href="/style.css"></head><body><main class="layout" style="max-width:1800px"><header class="top"><div class="brand" style="font-size:clamp(25px,3vw,44px)">СВОЯЧОК</div><span class="pill" id="round">ТЕЛЕВИЗИОННАЯ ВИКТОРИНА</span></header>
+<section id="gridWrap" class="grid"></section>
+<section id="questionWrap" class="panel hidden" style="margin-top:18px;min-height:42vh;display:flex;flex-direction:column;justify-content:center;gap:20px"><div id="qCategory" class="brand" style="text-align:center;font-size:clamp(16px,2vw,25px)"></div><div id="qText" class="question"></div><div id="qAnswer" class="answer"></div><div id="qBuzz" class="status" style="text-align:center;font-size:22px"></div></section>
+<section class="scores" id="scores" style="margin-top:18px"></section><div id="status" class="status" style="text-align:center;margin-top:12px"></div>
+</main><script src="/common.js"></script><script>
+function render(s){
+ const q=s.activeQuestion;
+ $("#gridWrap").classList.toggle("hidden",!!q);
+ $("#questionWrap").classList.toggle("hidden",!q);
+ if(!q){
+  $("#gridWrap").innerHTML=s.categories.map(c=>`<div class="cat">${c.name}</div>`).join("");
+  for(let n=0;n<5;n++)for(let c=0;c<6;c++){const d=document.createElement("div");d.className="cell";d.textContent=(n+1)*100;$("#gridWrap").appendChild(d);}
+ }else{
+  $("#qCategory").textContent=s.categories[q.category].name+" • "+q.points+" ОЧКОВ";
+  $("#qText").textContent=q.text;
+  $("#qAnswer").textContent=s.answerShown?"ПРАВИЛЬНЫЙ ОТВЕТ: "+q.answer:"";
+  const p=s.players.find(x=>x.id===s.buzzedBy);
+  $("#qBuzz").textContent=p?"ПЕРВЫМ НАЖАЛ: "+p.name:"";
+ }
+ $("#scores").innerHTML=s.players.map(p=>`<div class="score"><div style="font-weight:900">${p.name}</div><strong>${p.score}</strong></div>`).join("");
+ $("#status").textContent=s.status;
+}
+connect("board");
+</script></body></html>

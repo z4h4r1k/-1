@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>СВОЯЧОК — кнопка игрока</title><link rel="stylesheet" href="/style.css"></head><body><main class="layout" style="max-width:650px"><header class="top"><div class="brand" style="font-size:30px">СВОЯЧОК</div><span class="pill" id="conn">НЕ ПОДКЛЮЧЁН</span></header>
+<section id="setup" class="panel stack"><h2>Подключение игрока</h2><label>PIN комнаты</label><input id="pinInput" class="input" type="password" placeholder="PIN от ведущего"><label>Твоё имя</label><input id="nameInput" class="input" maxlength="24" placeholder="Например, Никита"><label>Твой номер</label><select id="playerId" class="input"><option value="1">Игрок 1</option><option value="2">Игрок 2</option><option value="3">Игрок 3</option></select><button id="joinBtn">Подключиться</button></section>
+<section id="game" class="hidden stack"><div class="panel" style="text-align:center"><div class="muted">ТВОЙ СЧЁТ</div><div id="myScore" style="font-size:40px;color:#f4c85b;font-weight:1000">0</div><div id="qState" class="status">Ждём вопрос от ведущего</div></div><button id="buzz" class="bigbtn" disabled>ЖМИ!</button><div class="panel" style="text-align:center"><div id="feedback" class="status">Кнопка пока неактивна</div><div class="muted" id="qInfo">Когда ведущий откроет вопрос, кнопка станет активной.</div></div></section>
+</main><script src="/common.js"></script><script>
+let myId=0, connected=false;
+function onJoined(){connected=true;$("#setup").classList.add("hidden");$("#game").classList.remove("hidden");$("#conn").textContent="ПОДКЛЮЧЁН";$("#conn").style.color="#8de0a5";}
+function render(s){
+ if(!connected)return;
+ const me=s.players.find(p=>p.id===myId);if(me)$("#myScore").textContent=me.score;
+ const can=s.questionOpen&&!s.buzzLocked&&!s.buzzedBy;
+ $("#buzz").disabled=!can;
+ const first=s.players.find(p=>p.id===s.buzzedBy);
+ $("#qState").textContent=s.questionOpen?"ВОПРОС ОТКРЫТ — ЖМИ!":s.activeQuestion?"ВОПРОС ЗАКРЫТ":"Ждём следующий вопрос";
+ $("#qInfo").textContent=s.activeQuestion?s.categories[s.activeQuestion.category].name+" • "+s.activeQuestion.points+" очков":"Ожидание вопроса";
+ $("#feedback").textContent=first?(first.id===myId?"ТЫ НАЖАЛ ПЕРВЫМ!":"Первым нажал: "+first.name):"Кнопка "+(can?"АКТИВНА":"неактивна");
+}
+$("#joinBtn").onclick=()=>{pin=$("#pinInput").value.trim();myId=+$("#playerId").value;if(!pin)return alert("Введите PIN комнаты");connect("player",myId,$("#nameInput").value.trim()||"Игрок "+myId);};
+$("#buzz").onclick=()=>{if(!$("#buzz").disabled){send("buzz");$("#buzz").disabled=true;$("#feedback").textContent="НАЖАТИЕ ОТПРАВЛЕНО";}};
+</script></body></html>

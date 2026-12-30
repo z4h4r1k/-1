@@ -1,0 +1,39 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>СВОЯЧОК — ведущий</title><link rel="stylesheet" href="/style.css"></head><body><main class="layout">
+<header class="top"><div><div class="brand" style="font-size:30px">СВОЯЧОК</div><div class="muted">ПАНЕЛЬ ВЕДУЩЕГО</div></div><span class="pill" id="connection">Подключение…</span></header>
+<section id="login" class="panel stack" style="max-width:420px;margin:8vh auto"><h2>Вход ведущего</h2><label>PIN комнаты</label><input id="pin" class="input" type="password" placeholder="PIN от Render"><button id="loginBtn">Войти в студию</button><small class="muted">PIN задаётся в переменной ROOM_PIN на Render.</small></section>
+<div id="app" class="hidden stack">
+<div class="hostgrid">
+<section class="panel stack"><div class="top"><h2>Игровое поле</h2><span class="pill">6 × 5 вопросов</span></div><div id="board" class="grid"></div></section>
+<aside class="stack">
+<section class="panel stack"><h2>Текущий вопрос</h2><div id="active" class="muted">Выберите клетку на игровом поле.</div><div class="row"><button id="show">Показать ответ</button><button id="close" style="background:#b8c5d8">Закрыть вопрос</button><button id="clear" style="background:#7c94b6;color:#07172d">Следующий</button></div><div id="answer" class="answer"></div><div id="status" class="status">Ожидание начала игры</div></section>
+<section class="panel stack"><h2>Кто нажал первым?</h2><div id="buzzed" style="font-size:22px;font-weight:900">—</div><div class="row"><button id="retry">Разрешить повторное нажатие</button></div></section>
+</aside></div>
+<section class="panel stack"><div class="top"><h2>Участники и счёт</h2><button id="reset" style="background:#a94b4b;color:white">Обнулить игру</button></div><div id="players" class="scores"></div></section>
+</div></main><script src="/common.js"></script><script>
+let hostStarted=false;
+function onJoined(){ $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#connection").textContent="Ведущий подключён"; }
+function render(s){
+ if(!hostStarted)return;
+ $("#board").innerHTML=s.categories.map((c,ci)=>`<div class="cat">${c.name}</div>`).join("");
+ for(let qi=0;qi<5;qi++) for(let ci=0;ci<6;ci++){
+  const used=s.activeQuestion?.category===ci&&s.activeQuestion?.question===qi;
+  const b=document.createElement("button");b.className="cell"+(used?" used":"");b.textContent=(qi+1)*100;b.disabled=used;b.title=`${cname(s,ci)} — ${(qi+1)*100}`;
+  b.onclick=()=>send("openQuestion",{category:ci,question:qi});
+  $("#board").appendChild(b);
+ }
+ const q=s.activeQuestion;
+ $("#active").textContent=q?`${s.categories[q.category].name} — ${q.points} очков\n${q.text}`:"Выберите клетку на игровом поле.";
+ $("#answer").textContent=q&&s.answerShown?"Ответ: "+q.answer:"";
+ $("#status").textContent=s.status;
+ const p=s.players.find(x=>x.id===s.buzzedBy);
+ $("#buzzed").textContent=p?p.name+" — ПЕРВЫЙ!":"Никто пока не нажал";
+ $("#players").innerHTML=s.players.map(p=>`<div class="score"><input class="input" data-name="${p.id}" value="${esc(p.name)}" maxlength="24" style="width:100%;text-align:center"><strong>${p.score}</strong><div class="muted">${p.connected?"● онлайн":"○ не в сети"}</div><div class="row" style="justify-content:center;margin-top:8px"><button data-add="${p.id}">+${q?.points||100}</button><button data-sub="${p.id}" style="background:#b9c5d7">−${q?.points||100}</button></div></div>`).join("");
+ document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>send("score",{playerId:+b.dataset.add,delta:q?.points||100}));
+ document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>send("score",{playerId:+b.dataset.sub,delta:-(q?.points||100)}));
+ document.querySelectorAll("[data-name]").forEach(i=>i.onchange=()=>send("rename",{playerId:+i.dataset.name,name:i.value}));
+}
+function cname(s,i){return s.categories[i].name}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("#loginBtn").onclick=()=>{pin=$("#pin").value.trim();if(!pin)return alert("Введите PIN");hostStarted=true;connect("host");};
+$("#show").onclick=()=>send("showAnswer");$("#close").onclick=()=>send("closeQuestion");$("#clear").onclick=()=>send("clearQuestion");$("#retry").onclick=()=>send("resetBuzz");$("#reset").onclick=()=>{if(confirm("Обнулить счёт и начать новую игру?"))send("resetGame")};
+</script></body></html>

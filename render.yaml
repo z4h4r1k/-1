@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: svoyachok
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: ROOM_PIN
+        sync: false
+      - key: NODE_VERSION
+        value: 20

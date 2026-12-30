@@ -1,0 +1,10 @@
+{
+  "name": "svoyachok-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "СВОЯЧОК — remote quiz show for Twitch and OBS",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2", "ws": "^8.18.0" }
+}
